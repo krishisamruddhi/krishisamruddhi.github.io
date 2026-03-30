@@ -1,4 +1,4 @@
-# Krishisamruddhi – Crop Disease Detection (Django + PyTorch)
+# Krishisamruddhi – Crop Disease Detection
 
 An AI-powered web application to detect crop diseases from leaf images. Users can upload a photo of a crop leaf, and the app predicts the disease class along with a confidence score.
 
