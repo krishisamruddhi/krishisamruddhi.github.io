@@ -1,109 +1,70 @@
-# Krishisamruddhi - Crop Disease Detection
+# Krishisamruddhi: Crop Disease Detection
 
-An AI-powered web application to detect crop diseases from leaf images. Users can upload a photo of a crop leaf, and the app predicts the disease class along with a confidence score.
+A web app that detects crop diseases and pests from a leaf photo. Upload an image and get the predicted class with a confidence score.
 
-## Features
-- Image upload interface for crop leaf analysis
-- Server-side inference using a CNN (PyTorch)
-- Top-1 predicted class and confidence display
-- Simple, responsive UI with two pages: `home` and `detect`
+**Live demo:** https://krishisamruddhi.onrender.com/ (if the first load is slow, the instance may be waking up)
 
-## Tech Stack
-- Backend: Django 5
-- ML Inference: PyTorch, TorchVision, Pillow
-- Frontend: Django Templates, CSS
-- Storage: SQLite (development)
-- Static files: WhiteNoise (configured)
+Built by a team for the e-Yantra Innovation Challenge. I worked on the CNN model and its integration into the web app.
 
-## Dataset
-- Training data: 20k Multi-Class Crop Disease Images
-- Source: Kaggle — [`20k-multi-class-crop-disease-images`](https://www.kaggle.com/datasets/jawadali1045/20k-multi-class-crop-disease-images/data)
+## What it does
 
-## Model
-- Architecture: Simple CNN defined in `disease_detection/ml_model/model.py`
-- Weights: `disease_detection/ml_model/model.pth`
-- Input transforms: Resize to 64×64, convert to tensor
-- Output classes: 42 crop health/disease categories (see `CLASS_NAMES` in `disease_detection/predictor.py`)
-- Reported performance: ~80% accuracy (top-1)
+- Upload a leaf image (JPG or PNG) and get the top-1 prediction with confidence.
+- Covers **42 classes** across cotton, rice, wheat, maize and sugarcane. Classes include diseases (for example Rice Blast, Wheat Black Rust, Anthracnose on Cotton), pests (for example Cotton Aphid, Maize Fall Armyworm, Pink Bollworm) and healthy leaves.
+- Two pages: `/` (home) and `/detect/` (upload and result).
 
-## Project Structure
+## How it works
+
+```
+image upload -> Django view -> resize to 64x64 -> CNN (PyTorch, CPU) -> softmax -> top-1 class + confidence
+```
+
+| Part | Detail |
+|---|---|
+| Model | Small CNN: 2 conv blocks (32 and 64 filters) + 2 fully connected layers |
+| Input | RGB, resized to 64x64 |
+| Output | 42 classes |
+| Accuracy | about 80% top-1 |
+| Dataset | Kaggle: 20k Multi-Class Crop Disease Images |
+| Backend | Django 5, PyTorch, TorchVision, Pillow |
+| Static files | WhiteNoise |
+| Hosting | Render |
+
+The model is loaded once at startup (`disease_detection/predictor.py`) and runs on CPU.
+
+## Run it locally
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
+pip install -r src/requirements.txt
+python src/manage.py migrate
+python src/manage.py runserver   # http://127.0.0.1:8000/
+```
+
+## Project structure
+
 ```
 src/
   manage.py
-  krishisamruddhi/
-    settings.py
-    urls.py
-    wsgi.py
-    asgi.py
+  krishisamruddhi/            Django project settings
   disease_detection/
-    urls.py
-    views.py
-    predictor.py
-    models.py
-    admin.py
-    ml_model/
-      model.py
-      model.pth
-    templates/
-      disease_detection/
-        home.html
-        detect.html
-  static/
-    css/style.css
-    images/background.jpg
-  media/            # uploaded images will be stored here
-  requirements.txt
+    views.py                  upload + prediction views
+    predictor.py              model loading, preprocessing, CLASS_NAMES
+    ml_model/model.py         CNN definition
+    ml_model/model.pth        trained weights
+    templates/                home.html, detect.html
+  static/                     CSS and images
 ```
 
-## Setup
-1. Create and activate a virtual environment.
-   - Windows (PowerShell):
-     ```powershell
-     python -m venv .venv
-     .venv\Scripts\Activate.ps1
-     ```
-   - macOS/Linux (bash):
-     ```bash
-     python3 -m venv .venv
-     source .venv/bin/activate
-     ```
+To replace the model, swap `model.pth` and keep the class order in `CLASS_NAMES` the same as in training.
 
-2. Install dependencies:
-   ```bash
-   pip install -r src/requirements.txt
-   ```
+## Limitations
 
-3. Apply migrations and collect static (optional for dev):
-   ```bash
-   python src/manage.py migrate
-   python src/manage.py collectstatic --noinput
-   ```
-
-4. Run the development server:
-   ```bash
-   python src/manage.py runserver
-   ```
-
-5. Open the app at `http://127.0.0.1:8000/`.
-
-## Usage
-- Go to Home → "Crop Disease Detection".
-- Upload a clear image of a crop leaf (JPG/PNG).
-- Submit to view predicted disease and confidence.
-
-## Key Endpoints
-- `/` → Home
-- `/detect/` → Image upload and prediction
-
-## Configuration Notes
-- Media (uploaded files): `MEDIA_ROOT` is `src/media/` and served in DEBUG mode.
-- Static files: WhiteNoise configured; `STATICFILES_DIRS` includes `src/static/`, `STATIC_ROOT` is `src/staticfiles/`.
-- Allowed hosts: `*` in development. Restrict in production.
-
-## Development Tips
-- The predictor loads the model on import for efficient inference: see `disease_detection/predictor.py`.
-- Update or retrain the model by replacing `model.pth` and ensuring class order matches `CLASS_NAMES`.
-- If running on CPU-only environments, current code maps tensors to CPU (`map_location='cpu'`).
+- Small 64x64 input, so fine detail on leaves is lost.
+- Trained on a public Kaggle dataset, so accuracy on real field photos may be lower than the reported figure.
+- Handles one still image at a time; there is no video or batch support.
+- The training code is not in this repo yet. Replace this line with the accuracy split (validation or test) and a link to the training notebook once added.
 
 ## License
-This project is for educational purposes. Check dataset licensing on Kaggle before commercial use.
+
+Educational project. Check the Kaggle dataset's license before commercial use.
