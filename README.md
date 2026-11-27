@@ -63,7 +63,6 @@ To replace the model, swap `model.pth` and keep the class order in `CLASS_NAMES`
 - Small 64x64 input, so fine detail on leaves is lost.
 - Trained on a public Kaggle dataset, so accuracy on real field photos may be lower than the reported figure.
 - Handles one still image at a time; there is no video or batch support.
-- The training code is not in this repo yet. Replace this line with the accuracy split (validation or test) and a link to the training notebook once added.
 
 ## License
 
